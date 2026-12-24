@@ -1,0 +1,117 @@
+---
+/** Footer. Everything here comes from src/data/site.json. */
+import Logo from './Logo.astro';
+import T from './T.astro';
+import site from '../data/site.json';
+import { isPlaceholder } from '../lib/page';
+const year = new Date().getFullYear();
+const link = (url: string) => (isPlaceholder(url) ? undefined : url);
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <Logo class="footer__logo" />
+      <p class="footer__text"><T text={site.footer.text} /></p>
+    </div>
+    <div class="footer__cols">
+      <div>
+        <h2 class="footer__h">{site.organization.name}</h2>
+        <p>{site.organization.charityNumberLabel} {site.organization.charityNumber}</p>
+        <p><T text={site.contact.email} /></p>
+        <p><T text={site.contact.phone} /></p>
+        <p><T text={site.contact.address} /></p>
+      </div>
+      <div>
+        <h2 class="footer__h">Follow</h2>
+        <ul>
+          {site.social.map((s) => (
+            <li>{link(s.url) ? <a href={s.url} rel="noopener">{s.label}</a> : <span>{s.label} <T text={s.url} /></span>}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer__h">Legal</h2>
+        <ul>
+          {site.legalLinks.map((s) => (
+            <li>{link(s.url) ? <a href={s.url} rel="noopener">{s.label}</a> : <span>{s.label} <T text={s.url} /></span>}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer__bottom">
+    <span>© {year} {site.organization.name}</span>
+    <span><T text={site.footer.tagline} /></span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: rgb(255 255 255 / 0.78);
+    padding: 64px 0 calc(96px + env(safe-area-inset-bottom, 0px));
+    font-size: 14px;
+    overflow: hidden;
+  }
+  .footer :global(.footer__logo) {
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+  .footer__text {
+    margin-top: 16px;
+    max-width: 52ch;
+  }
+  .footer__cols {
+    display: grid;
+    gap: 28px;
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .footer__h {
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .footer p + p {
+    margin-top: 4px;
+  }
+  .footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+  .footer a {
+    color: #fff;
+    text-decoration: none;
+  }
+  .footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 12px;
+    color: rgb(255 255 255 / 0.5);
+  }
+  @media (min-width: 760px) {
+    .footer {
+      padding-bottom: 40px;
+    }
+    .footer__cols {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

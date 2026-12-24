@@ -1,0 +1,353 @@
+/*
+ * Shared design system for every landing page.
+ * Based on the reference site (test-caribbean.netlify.app/thirst-relief).
+ * Changing anything here changes EVERY page — ask before editing.
+ * Per-page colours arrive as --accent and --bg on <body>.
+ */
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/fraunces/wght.css';
+
+:root,
+body {
+  /* Derived from the page colour. Declared on body too, because each page sets --bg on <body>. */
+  --bg-deep: color-mix(in srgb, var(--bg) 62%, #002a4a); /* bands behind white text */
+  --bg-ink: color-mix(in srgb, var(--bg) 55%, #00243d); /* page colour as text on paper */
+}
+:root {
+  --ink: #231f20;
+  --ink-2: #55504f;
+  --paper: #fff;
+  --soft: #fff;
+  --line: #ece6e0;
+  --white: #fff;
+  --orange: #ef7c00;
+  --orange-deep: #c96500;
+  --thirst: #00a5ce;
+  --thirst-deep: #006f8a;
+  --navy: #062a33;
+  --zakat: #025749;
+  --pink: #e8578a;
+
+  --accent: var(--orange);
+  --accent-deep: color-mix(in srgb, var(--accent) 82%, #000);
+  --bg: var(--zakat);
+
+  --sans: 'Outfit Variable', 'Helvetica Neue', Arial, sans-serif;
+  /* Numbers: sharp heavy sans with even-width digits (amounts, counters, steps) */
+  --num: 'Outfit Variable', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --pad: clamp(18px, 4.4vw, 72px);
+  --gl: max(var(--pad), env(safe-area-inset-left, 0px));
+  --gr: max(var(--pad), env(safe-area-inset-right, 0px));
+  --r: 18px;
+  /* Content width grows with big screens so wide monitors don't look empty */
+  --max: clamp(1180px, 84vw, 1640px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --section-y: clamp(56px, 9vw, 120px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gl) + var(--gr));
+  margin-inline: auto;
+  padding-inline: var(--gl) var(--gr);
+}
+.section {
+  padding-block: var(--section-y);
+}
+.section--paper {
+  background: var(--paper);
+}
+.section--soft {
+  background: var(--soft);
+}
+.section--brand {
+  background: var(--bg-deep);
+  color: var(--white);
+}
+
+/* Numbers in the sharp number face */
+.num {
+  font-family: var(--num);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.045em;
+}
+
+/* Small uppercase label above headings */
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 70%, #000);
+}
+.section--brand .eyebrow {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.h2 {
+  font-size: clamp(30px, 6.4vw, max(52px, 3.4vw));
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.h2 em,
+.serif-accent {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.lead {
+  font-size: clamp(17px, 2vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ---------- Buttons (reference: uppercase pill with a dot) ---------- */
+.btn {
+  --btn-bg: var(--accent);
+  --btn-fg: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 54px 0 28px;
+  border: 2px solid var(--btn-bg);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 700 14px/1.2 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    translate 0.25s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale 0.25s var(--ease);
+}
+.btn:hover {
+  --btn-bg: var(--accent-deep);
+  box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.45);
+  translate: 0 -1px;
+}
+.btn:hover::after {
+  scale: 1.5;
+}
+.btn--block {
+  width: 100%;
+}
+.btn--lg {
+  min-height: 62px;
+  font-size: 15px;
+}
+/* Page-level button styles (design.buttonStyle) */
+body[data-buttons='pill-outline'] .btn--secondary,
+.btn--outline {
+  background: transparent;
+  color: currentColor;
+  border-color: currentColor;
+}
+body[data-buttons='square'] .btn {
+  border-radius: 10px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Clearly visible placeholder marker so unapproved text is never missed */
+.placeholder {
+  background: #fff3a8;
+  color: #5a4a00;
+  outline: 2px dashed #c9a400;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .btn {
+    padding: 0 44px 0 20px;
+    letter-spacing: 0.06em;
+    font-size: 13.5px;
+  }
+  .btn::after {
+    right: 20px;
+  }
+}
+
+/* ======================================================================
+   Ascension layer — art direction shared by every page.
+   Concept: "Your Zakat fills the well". The WATER LINE is the through-line.
+   ====================================================================== */
+:root {
+  --water: #00a6ce;
+  --water-deep: #0083a3;
+  --foam: #bfefff;
+  /* Eight-point star tile (Penny Appeal Zakat pattern), white strokes */
+  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Crect x='24' y='24' width='24' height='24'/%3E%3Crect x='24' y='24' width='24' height='24' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+  /* Wave edge used as a mask: transparent top half, wavy line, solid bottom half */
+  --wave-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 2000' preserveAspectRatio='none'%3E%3Cpath d='M0 1000 Q125 955 250 1000 T500 1000 T750 1000 T1000 1000 V2000 H0Z'/%3E%3C/svg%3E");
+}
+
+/* Faint star pattern on brand-colour rooms */
+.stars {
+  position: relative;
+  isolation: isolate;
+}
+.stars::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--stars);
+  background-size: 72px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* Water surface: a 200%-wide wave strip that drifts. Use inside .water */
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.water__wave {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  height: 22px;
+  bottom: 100%;
+  margin-bottom: -1px;
+  animation: wave-drift 9s linear infinite;
+}
+.water__wave--back {
+  height: 28px;
+  opacity: 0.55;
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+@keyframes wave-drift {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* Scroll reveal (below the fold only). JS adds .js to <html> and .is-in on view. */
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 22px;
+  transition:
+    opacity 0.9s var(--ease),
+    translate 0.9s var(--ease);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Rolling label inside buttons */
+.btn__roll {
+  display: grid;
+  overflow: hidden;
+  height: 1.25em;
+  line-height: 1.25em;
+}
+.btn__roll > span {
+  grid-area: 1 / 1;
+  transition: translate 0.45s var(--ease);
+}
+.btn__roll > span + span {
+  translate: 0 110%;
+}
+.btn:hover .btn__roll > span:first-child {
+  translate: 0 -110%;
+}
+.btn:hover .btn__roll > span + span {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water__wave {
+    animation: none;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+}

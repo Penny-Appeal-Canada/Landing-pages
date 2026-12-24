@@ -1,0 +1,23 @@
+---
+import site from '../data/site.json';
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Page not found | {site.organization.name}</title>
+    <style>
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #025749; color: #fff; text-align: center; padding: 24px; }
+      a { display: inline-block; margin-top: 20px; padding: 16px 28px; border-radius: 999px; background: #ef7c00; color: #fff; text-decoration: none; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>This page has moved</h1>
+      <p>You can still give through our main website.</p>
+      <a href={site.organization.mainSiteUrl}>Go to {site.organization.name}</a>
+    </div>
+  </body>
+</html>

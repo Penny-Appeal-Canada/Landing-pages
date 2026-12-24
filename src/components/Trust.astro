@@ -1,0 +1,79 @@
+---
+/** Trust as hairline rows. Charity number, receipt and Zakat wording always come from site.json. */
+import T from './T.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const { site } = ctx;
+const trust = ctx.data.trust ?? {};
+const items = [
+  { title: 'Registered charity', text: `${site.organization.name} · ${site.organization.charityNumberLabel} ${site.organization.charityNumber}` },
+  { title: 'Your Zakat', text: site.zakatPolicy },
+  { title: 'Tax receipt', text: site.taxReceipt.short },
+  { title: 'Secure checkout', text: site.donation.secureNote },
+  ...(trust.points ?? []).map((p) => ({ title: '', text: ctx.fill(p) })),
+];
+---
+<section class="trust section section--soft" aria-labelledby="trust-title">
+  <div class="wrap">
+    <h2 id="trust-title" class="trust__title" data-reveal>{ctx.fill(trust.heading ?? 'Give with confidence')}</h2>
+    <dl class="trust__list">
+      {items.map((i, n) => (
+        <div class="trust__row" data-reveal style={`--d:${n}`}>
+          <dt>{i.title}</dt>
+          <dd><T text={i.text} /></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .trust {
+    margin-bottom: var(--section-y);
+  }
+  .trust__title {
+    font-size: clamp(34px, 7vw, 64px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .trust__list {
+    margin: 28px 0 0;
+  }
+  .trust__row {
+    display: grid;
+    gap: 6px;
+    padding: 20px 0;
+    border-top: 1px solid rgb(35 31 32 / 0.14);
+  }
+  .trust__row dt {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(22px, 2.4vw, 28px);
+    letter-spacing: -0.015em;
+    color: var(--bg-ink);
+  }
+  .trust__row dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  @media (min-width: 900px) {
+    .trust__list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 48px;
+    }
+    .trust__row {
+      align-content: start;
+      padding: 28px 28px 8px;
+      border-top: 0;
+      border-left: 1px solid rgb(35 31 32 / 0.14);
+    }
+    .trust__row:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

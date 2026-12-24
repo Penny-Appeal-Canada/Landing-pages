@@ -1,0 +1,35 @@
+---
+/**
+ * The water line — the page's through-line. A body of water with a drifting
+ * wave surface. Place inside a positioned box; `level` is its height.
+ */
+interface Props { level?: string; color?: string; surface?: string; class?: string; rise?: boolean }
+const { level = '30%', color = 'var(--bg-deep)', surface = 'var(--water)', class: cls, rise = false } = Astro.props;
+const wave = 'M0 11 Q100 0 200 11 T400 11 T600 11 T800 11 V22 H0Z';
+---
+<div class:list={['water', cls, { 'water--rise': rise }]} style={`height:${level};--w-body:${color};--w-surface:${surface}`} aria-hidden="true">
+  <svg class="water__wave water__wave--back" viewBox="0 0 800 22" preserveAspectRatio="none"><path d={wave} fill="var(--w-surface)" /></svg>
+  <svg class="water__wave" viewBox="0 0 800 22" preserveAspectRatio="none"><path d={wave} fill="var(--w-surface)" /></svg>
+  <div class="water__body"></div>
+</div>
+
+<style>
+  .water__body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--w-surface) 0, var(--w-body) 46px);
+  }
+  .water--rise {
+    animation: water-rise 1.6s var(--ease) 0.25s both;
+  }
+  @keyframes water-rise {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .water--rise {
+      animation: none;
+    }
+  }
+</style>

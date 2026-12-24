@@ -1,0 +1,58 @@
+---
+/**
+ * Template: standard — single ask, hero first, sections in the order the
+ * page's design.sections lists them.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import DonationForm from '../components/DonationForm.astro';
+import ImpactPoints from '../components/ImpactPoints.astro';
+import Story from '../components/Story.astro';
+import Benefits from '../components/Benefits.astro';
+import Stats from '../components/Stats.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import WhyItMatters from '../components/WhyItMatters.astro';
+import Inscription from '../components/Inscription.astro';
+import Trust from '../components/Trust.astro';
+import FAQ from '../components/FAQ.astro';
+import FinalCTA from '../components/FinalCTA.astro';
+import Footer from '../components/Footer.astro';
+import StickyDonateBar from '../components/StickyDonateBar.astro';
+import type { PageContext } from '../lib/page';
+
+interface Props { ctx: PageContext; body: string; pageCss?: string; ogImage?: string }
+const { ctx, body, pageCss, ogImage } = Astro.props;
+const { data } = ctx;
+---
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  slug={ctx.slug}
+  accent={ctx.accent}
+  background={ctx.background}
+  buttonStyle={data.design.buttonStyle}
+  campaign={data.campaign}
+  pageCss={pageCss}
+  ogImage={ogImage}
+>
+  <main>
+    {data.design.sections.map((s) => {
+      switch (s) {
+        case 'hero': return <Hero ctx={ctx} />;
+        case 'donate': return <DonationForm ctx={ctx} />;
+        case 'impact': return <ImpactPoints ctx={ctx} />;
+        case 'story': return <Story ctx={ctx} body={body} />;
+        case 'benefits': return <Benefits ctx={ctx} />;
+        case 'stats': return <Stats ctx={ctx} />;
+        case 'why': return <WhyItMatters ctx={ctx} />;
+        case 'inscription': return <Inscription ctx={ctx} />;
+        case 'how': return <HowItWorks ctx={ctx} />;
+        case 'trust': return <Trust ctx={ctx} />;
+        case 'faq': return <FAQ ctx={ctx} />;
+        case 'final-cta': return <FinalCTA ctx={ctx} />;
+      }
+    })}
+  </main>
+  <Footer />
+  <StickyDonateBar ctx={ctx} />
+</BaseLayout>

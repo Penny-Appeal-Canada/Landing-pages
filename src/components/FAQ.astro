@@ -1,0 +1,112 @@
+---
+/** FAQ with native <details> (no JavaScript), display-size questions. */
+import T from './T.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const faq = ctx.data.faq!;
+---
+<section class="faq section section--paper" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <h2 id="faq-title" class="faq__title" data-reveal>{ctx.fill(faq.heading)}</h2>
+    <div class="faq__list">
+      {faq.items.map((item, i) => (
+        <details class="faq__item" data-reveal style={`--d:${i}`}>
+          <summary><span>{ctx.fill(item.q)}</span><i aria-hidden="true"></i></summary>
+          <p><T text={ctx.fill(item.a)} /></p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-top: 0;
+  }
+  .faq__title {
+    font-size: clamp(56px, 15vw, 132px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .faq__list {
+    margin-top: 24px;
+    border-top: 1.5px solid var(--ink);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(22px, 3.4vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    list-style: none;
+    transition: color 0.2s var(--ease);
+  }
+  .faq__item summary:hover {
+    color: var(--bg-ink);
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item i {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    transition:
+      background-color 0.3s var(--ease),
+      rotate 0.4s var(--ease);
+  }
+  .faq__item i::before,
+  .faq__item i::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 2px;
+    margin: -1px 0 0 -7px;
+    background: var(--accent);
+  }
+  .faq__item i::after {
+    rotate: 90deg;
+  }
+  .faq__item[open] i {
+    rotate: 45deg;
+    background: var(--soft);
+  }
+  .faq__item p {
+    max-width: 40em;
+    padding-bottom: 24px;
+    color: var(--ink-2);
+    font-size: 17px;
+  }
+  @media (min-width: 900px) {
+    .faq__grid {
+      display: grid;
+      grid-template-columns: 4fr 7fr;
+      gap: 64px;
+    }
+    .faq__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .faq__list {
+      margin-top: 0;
+    }
+  }
+</style>

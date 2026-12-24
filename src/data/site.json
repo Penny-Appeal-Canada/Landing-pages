@@ -1,0 +1,51 @@
+{
+  "$comment": "Shared details for EVERY landing page. Pages read these; never hard-code them in a page or component. Anything starting with [PLACEHOLDER] still needs a real value — run `npm run placeholders` to list them.",
+  "organization": {
+    "name": "Penny Appeal Canada",
+    "charityNumber": "827502741 RR0001",
+    "charityNumberLabel": "CRA no.",
+    "mainSiteUrl": "https://pennyappeal.ca"
+  },
+  "logo": {
+    "src": "brand/logo.svg",
+    "alt": "Penny Appeal Canada"
+  },
+  "contact": {
+    "email": "info@pennyappeal.ca",
+    "phone": "1-855-880-4141",
+    "address": "1290 Central Parkway W, Suite 1100, Mississauga, ON, L5C 4R3"
+  },
+  "social": [
+    { "label": "Instagram", "url": "https://www.instagram.com/pennyappealca/" },
+    { "label": "Facebook", "url": "https://www.facebook.com/pennyappealCA/" }
+  ],
+  "legalLinks": [
+    { "label": "Privacy", "url": "https://pennyappeal.ca/privacy-policy/" },
+    { "label": "Terms", "url": "https://pennyappeal.ca/terms-conditions/" }
+  ],
+  "footer": {
+    "tagline": "Small Change. BIG Difference.",
+    "text": "Penny Appeal Canada is a registered charity with the Canada Revenue Agency."
+  },
+  "taxReceipt": {
+    "short": "Tax receipts are issued by email just before tax season starts."
+  },
+  "zakatPolicy": "All Zakat funds collected are distributed within one lunar year of receipt, in accordance with Islamic principles, with Shariah Compliance Advisors providing ongoing compliance assurance.",
+  "donation": {
+    "$comment": "Defaults for the donation form. A page can override any of these in its own frontmatter.",
+    "checkoutBase": "https://donate.pennyappeal.ca/checkout",
+    "currency": "CAD",
+    "currencySymbol": "$",
+    "secureNote": "Secure checkout at donate.pennyappeal.ca",
+    "passThroughParams": ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid", "gclid", "wbraid", "gbraid"]
+  },
+  "analytics": {
+    "$comment": "Leave an ID empty to switch that script off entirely. Each one is a third-party script: keep the list short.",
+    "ga4Id": "",
+    "metaPixelId": ""
+  },
+  "defaults": {
+    "accentColor": "#EF7C00",
+    "backgroundColor": "#025749"
+  }
+}

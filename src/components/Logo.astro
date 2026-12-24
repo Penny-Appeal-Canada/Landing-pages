@@ -1,0 +1,11 @@
+---
+/** The logo named in src/data/site.json (logo.src, a file in src/assets/). */
+import site from '../data/site.json';
+const svgs = import.meta.glob<any>('../assets/brand/*.svg', { eager: true, import: 'default' });
+const entry = Object.entries(svgs).find(([p]) => p.endsWith(site.logo.src.replace(/^brand\//, '/')));
+if (!entry) throw new Error(`Logo "${site.logo.src}" from site.json not found in src/assets/`);
+const Svg = entry[1];
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<Svg class={cls} role="img" aria-label={site.logo.alt} />

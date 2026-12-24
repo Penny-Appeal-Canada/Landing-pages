@@ -1,0 +1,132 @@
+---
+/**
+ * Impact. The first point is set width-filling, and fills with water when it
+ * scrolls into view (the through-line). Other points follow as hairline rows.
+ * Only approved figures.
+ */
+import T from './T.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const impact = ctx.data.impact!;
+const [lead, ...rest] = impact.points;
+const leadValue = ctx.fill(lead.value);
+---
+<section class="impact section section--paper" aria-labelledby="impact-title">
+  <div class="wrap">
+    <h2 id="impact-title" class="impact__title" data-reveal>{ctx.fill(impact.heading ?? '')}</h2>
+    <div class="fillnum" data-inview>
+      <span class="fillnum__outline"><T text={leadValue} /></span>
+      <span class="fillnum__water" aria-hidden="true">{leadValue}</span>
+    </div>
+    <p class="impact__cap" data-reveal><T text={ctx.fill(lead.label)} /></p>
+
+    {rest.length > 0 && (
+      <ul class="impact__rows">
+        {rest.map((p, i) => (
+          <li class="impact__row" data-reveal style={`--d:${i}`}>
+            <span class="impact__value"><T text={ctx.fill(p.value)} /></span>
+            <span class="impact__label"><T text={ctx.fill(p.label)} /></span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .impact {
+    overflow: hidden;
+  }
+  .impact__title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .fillnum {
+    position: relative;
+    display: inline-grid;
+    margin: 8px 0 0 -0.04em;
+    font-family: var(--num);
+    font-weight: 800;
+    font-size: clamp(104px, 26vw, 330px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+  .fillnum > span {
+    grid-area: 1 / 1;
+  }
+  .fillnum__outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--water);
+  }
+  .fillnum__water {
+    color: var(--water);
+    background: var(--water);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-mask-image: var(--wave-mask);
+    mask-image: var(--wave-mask);
+    -webkit-mask-size: 100% 200%;
+    mask-size: 100% 200%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0%;
+    mask-position: 0 0%;
+    transition:
+      -webkit-mask-position 2.4s var(--ease) 0.15s,
+      mask-position 2.4s var(--ease) 0.15s;
+  }
+  .fillnum:global(.is-in) .fillnum__water {
+    -webkit-mask-position: 0 68%;
+    mask-position: 0 68%;
+  }
+  .impact__cap {
+    max-width: 22ch;
+    margin-top: 14px;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(24px, 4vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+  .impact__rows {
+    margin: clamp(36px, 6vw, 72px) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .impact__row {
+    display: grid;
+    gap: 4px 32px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .impact__value {
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--bg-ink);
+  }
+  .impact__label {
+    font-size: 16px;
+    color: var(--ink-2);
+  }
+  @media (min-width: 760px) {
+    .impact__row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fillnum__water {
+      transition: none;
+      -webkit-mask-position: 0 68%;
+      mask-position: 0 68%;
+    }
+  }
+</style>

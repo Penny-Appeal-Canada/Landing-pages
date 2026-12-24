@@ -1,0 +1,124 @@
+---
+/** Closing ask: the arch again (water risen), the ad's message, the donate button. */
+import { Picture } from 'astro:assets';
+import DonateButton from './DonateButton.astro';
+import Water from './Water.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const f = ctx.data.finalCta!;
+const img = ctx.data.story ?? ctx.data.hero;
+---
+<section class="final section--brand stars" aria-labelledby="final-title">
+  <div class="wrap final__grid">
+    <div class="final__arch" data-inview aria-hidden="true">
+      <div class="final__frame">
+        <Picture src={img.image} alt="" formats={['avif', 'webp']} widths={[360, 560]} sizes="(min-width: 900px) 28vw, 56vw" loading="lazy" style={`object-position:${img.imagePosition}`} />
+        <Water level="24%" surface="color-mix(in srgb, var(--foam) 65%, var(--bg))" class="final__water" />
+      </div>
+    </div>
+    <div class="final__text">
+      <h2 id="final-title" class="final__title" data-reveal>
+        {f.lead && <span class="final__lead">{ctx.fill(f.lead)} </span>}
+        <span class="final__big">{ctx.fill(f.heading)}</span>
+      </h2>
+      {f.text && <p class="final__p" data-reveal style="--d:1">{ctx.fill(f.text)}</p>}
+      <div data-reveal style="--d:2" class="final__cta-wrap">
+        <DonateButton href={ctx.selected.url} amount={ctx.selected.amount} location="final-cta" text={ctx.fill(f.ctaText)} size="lg" block class="final__cta" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final {
+    padding-block: clamp(72px, 10vw, 140px);
+    background: linear-gradient(to bottom, var(--bg), var(--bg-deep) 60%);
+  }
+  .final__grid {
+    display: grid;
+    justify-items: center;
+    gap: 36px;
+    text-align: center;
+  }
+  .final__arch {
+    position: relative;
+    width: min(56vw, 300px);
+    aspect-ratio: 4 / 5;
+    padding: 10px 10px 0;
+    border: 2px solid var(--pink);
+    border-bottom: 0;
+    border-radius: 999px 999px 0 0;
+  }
+  .final__frame {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 999px 999px 0 0;
+  }
+  .final__frame :global(picture),
+  .final__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .final__arch :global(.final__water) {
+    translate: 0 100%;
+    transition: translate 2s var(--ease) 0.2s;
+  }
+  .final__arch:global(.is-in) :global(.final__water) {
+    translate: 0 0;
+  }
+  .final__title {
+    display: grid;
+    text-shadow: 0 4px 24px rgb(0 32 43 / 0.2);
+  }
+  .final__lead {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(28px, 6vw, 52px);
+    line-height: 1.05;
+  }
+  .final__big {
+    font-weight: 800;
+    font-size: clamp(52px, 14vw, 140px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .final__p {
+    max-width: 30ch;
+    margin: 18px auto 0;
+    font-size: clamp(18px, 2vw, 21px);
+    font-weight: 600;
+    color: #fff;
+  }
+  .final__cta-wrap {
+    width: 100%;
+    max-width: 420px;
+    margin: 30px auto 0;
+  }
+  @media (min-width: 900px) {
+    .final__grid {
+      grid-template-columns: 5fr 7fr;
+      align-items: center;
+      gap: clamp(48px, 7vw, 120px);
+      text-align: left;
+    }
+    .final__arch {
+      width: min(100%, 380px);
+      justify-self: end;
+    }
+    .final__p,
+    .final__cta-wrap {
+      margin-left: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .final__arch :global(.final__water) {
+      transition: none;
+      translate: 0 0;
+    }
+  }
+</style>

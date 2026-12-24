@@ -1,0 +1,2 @@
+# The bare domain has no page of its own: send people to the main site.
+/  https://pennyappeal.ca  302

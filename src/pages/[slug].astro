@@ -1,0 +1,24 @@
+---
+/** One route renders every landing page: l.pennyappeal.ca/<slug> */
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { buildPageContext } from '../lib/page';
+import { templates } from '../templates';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('landing-pages');
+  return pages.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const ctx = buildPageContext(entry);
+const Template = templates[entry.data.design.template];
+
+// Optional page-only styles: src/page-overrides/<slug>/style.css
+const overrides = import.meta.glob<string>('../page-overrides/*/style.css', { query: '?raw', import: 'default', eager: true });
+const pageCss = Object.entries(overrides).find(([p]) => p.includes(`/${entry.id}/`))?.[1];
+
+// Link-preview image (1200px JPEG of the hero photo)
+const og = await getImage({ src: entry.data.hero.image, width: 1200, format: 'jpg' });
+---
+<Template ctx={ctx} body={entry.body ?? ''} pageCss={pageCss} ogImage={og.src} />

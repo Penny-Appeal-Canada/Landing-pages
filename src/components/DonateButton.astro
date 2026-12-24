@@ -1,0 +1,20 @@
+---
+/** The one donate link used everywhere. UTMs are appended in BaseLayout (data-donate). */
+interface Props {
+  href: string;
+  amount: number;
+  location: string; // where on the page, for analytics, e.g. "hero"
+  text: string;
+  block?: boolean;
+  size?: 'md' | 'lg';
+  variant?: 'primary' | 'secondary';
+  class?: string;
+}
+const { href, amount, location, text, block = false, size = 'md', variant = 'primary', class: cls } = Astro.props;
+---
+<a
+  class:list={['btn', { 'btn--block': block, 'btn--lg': size === 'lg', 'btn--secondary': variant === 'secondary' }, cls]}
+  href={href}
+  data-donate={location}
+  data-amount={amount}
+><span class="btn__roll"><span>{text}</span><span aria-hidden="true">{text}</span></span></a>

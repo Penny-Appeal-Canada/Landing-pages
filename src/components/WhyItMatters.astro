@@ -1,0 +1,295 @@
+---
+/**
+ * Why it matters: a tall photo bleeding off the left edge, with water rising
+ * over its foot (the page's through-line); the ask as the headline beside it,
+ * then what the donor receives, each line ticking in.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import T from './T.astro';
+import DonateButton from './DonateButton.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const w = ctx.data.why!;
+const f = ctx.fill;
+// Set the amount inside the heading in the number face.
+const heading = f(w.heading);
+const amt = ctx.selected.amountText;
+const at = heading.indexOf(amt);
+const before = at >= 0 ? heading.slice(0, at) : heading;
+const after = at >= 0 ? heading.slice(at + amt.length) : '';
+const wave = 'M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0Z';
+---
+<section class="why section--brand stars" aria-labelledby="why-title">
+  <div class="why__grid">
+    <figure class="why__media" data-inview>
+      <Picture
+        src={w.image}
+        alt={w.imageAlt}
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 900px) 50vw, 100vw"
+        loading="lazy"
+        style={`object-position:${w.imagePosition}`}
+      />
+      <span class="why__water" aria-hidden="true">
+        <svg class="why__wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d={wave} /></svg>
+        <svg class="why__wave why__wave--back" viewBox="0 0 200 20" preserveAspectRatio="none"><path d={wave} /></svg>
+      </span>
+    </figure>
+
+    <div class="why__text">
+      {w.label && <p class="why__label" data-reveal>{f(w.label)}</p>}
+      <h2 id="why-title" class="why__title" data-reveal style="--d:1">
+        {at >= 0 ? (
+          <Fragment>
+            {before && <span>{before}</span>}
+            <span class="why__amount num">{amt}</span>
+            <span class="why__rest">{after.trim()}</span>
+          </Fragment>
+        ) : heading}
+      </h2>
+      <p class="why__body" data-reveal style="--d:2"><T text={f(w.text)} /></p>
+
+      {w.points && (
+        <ul class="why__points" data-inview>
+          {w.points.map((p, i) => (
+            <li class="why__point" style={`--i:${i}`}>
+              <span class="why__icon"><Icon name={p.icon} /></span>
+              <span>
+                <strong><T text={f(p.title)} /></strong>
+                {p.text && <span class="why__sub"><T text={f(p.text)} /></span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {w.ctaText && (
+        <div class="why__cta" data-reveal>
+          <DonateButton href={ctx.selected.url} amount={ctx.selected.amount} location="why" text={f(w.ctaText)} size="lg" />
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    overflow: hidden;
+  }
+  .why__grid {
+    display: grid;
+  }
+
+  /* ---------- Photo with rising water ---------- */
+  .why__media {
+    position: relative;
+    margin: 0;
+    height: min(118vw, 560px);
+    overflow: hidden;
+  }
+  .why__media :global(picture),
+  .why__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .why__media :global(img) {
+    scale: 1.08;
+    transition: scale 2.4s var(--ease);
+  }
+  .why__media:global(.is-in) :global(img) {
+    scale: 1;
+  }
+  .why__water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background: var(--bg-deep);
+    transition: height 2.2s var(--ease) 0.3s;
+  }
+  .why__media:global(.is-in) .why__water {
+    height: 14%;
+  }
+  .why__wave {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 200%;
+    height: 18px;
+    margin-bottom: -1px;
+    fill: var(--bg-deep);
+    animation: why-wave 6s linear infinite;
+  }
+  .why__wave--back {
+    height: 26px;
+    opacity: 0.5;
+    fill: var(--water);
+    animation-duration: 9s;
+    animation-direction: reverse;
+  }
+  @keyframes why-wave {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  /* ---------- Text ---------- */
+  .why__text {
+    position: relative;
+    padding: 0 var(--gr) var(--section-y) var(--gl);
+    margin-top: -64px;
+  }
+  .why__label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .why__title {
+    display: grid;
+    margin-top: 10px;
+    font-weight: 800;
+    font-size: clamp(34px, 8.6vw, 60px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .why__amount {
+    justify-self: start;
+    font-size: clamp(88px, 27vw, 180px);
+    line-height: 0.86;
+    text-transform: none;
+    background: linear-gradient(to bottom, #fff 58%, var(--foam));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .why__body {
+    max-width: 34em;
+    margin-top: 22px;
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.92);
+  }
+
+  .why__points {
+    display: grid;
+    gap: 12px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .why__point {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    opacity: 0;
+    translate: -18px 0;
+    transition:
+      opacity 0.6s var(--ease),
+      translate 0.8s var(--ease);
+    transition-delay: calc(0.2s + var(--i) * 0.18s);
+  }
+  .why__points:global(.is-in) .why__point {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .why__point strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .why__sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .why__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--bg-deep);
+    scale: 0.4;
+    transition: scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(0.35s + var(--i) * 0.18s);
+  }
+  .why__points:global(.is-in) .why__icon {
+    scale: 1;
+  }
+  .why__icon :global(.icon) {
+    width: 24px;
+    height: 24px;
+  }
+  .why__cta {
+    margin-top: 32px;
+  }
+  .why__cta :global(.btn) {
+    width: 100%;
+  }
+
+  @media (min-width: 900px) {
+    .why__grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+    .why__media {
+      height: auto;
+      min-height: 100%;
+    }
+    .why__media :global(picture) {
+      position: absolute;
+      inset: 0;
+    }
+    .why__media:global(.is-in) .why__water {
+      height: 10%;
+    }
+    .why__text {
+      align-self: center;
+      margin: 0;
+      padding: var(--section-y) var(--gr) var(--section-y) clamp(40px, 6vw, 112px);
+      max-width: calc(var(--max) / 2 + var(--gr) + 112px);
+    }
+    .why__title {
+      font-size: clamp(40px, 3.6vw, 72px);
+    }
+    .why__amount {
+      font-size: clamp(120px, 11vw, 220px);
+    }
+    .why__cta :global(.btn) {
+      width: auto;
+      min-width: 340px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .why__wave {
+      animation: none;
+    }
+    .why__point,
+    .why__icon {
+      opacity: 1;
+      translate: none;
+      scale: 1;
+    }
+    .why__water {
+      height: 10%;
+    }
+  }
+</style>

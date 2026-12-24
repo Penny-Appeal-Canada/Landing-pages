@@ -1,0 +1,145 @@
+---
+/**
+ * Shared page shell: <head>, noindex, fonts, analytics and donate-link tracking.
+ * Used by every template. Changing it changes EVERY page — ask first.
+ */
+import '../styles/global.css';
+import site from '../data/site.json';
+import outfitUrl from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  accent: string;
+  background: string;
+  buttonStyle: string;
+  ogImage?: string;
+  campaign?: string;
+  pageCss?: string;
+}
+const { title, description, slug, accent, background, buttonStyle, ogImage, campaign, pageCss } = Astro.props;
+const canonical = new URL(`/${slug}`, Astro.site).href;
+const { ga4Id, metaPixelId } = site.analytics;
+const trackingConfig = {
+  params: site.donation.passThroughParams,
+  slug,
+  campaign: campaign ?? '',
+  ga4: !!ga4Id,
+  pixel: !!metaPixelId,
+};
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Paid traffic only: never index (also sent as an X-Robots-Tag header in public/_headers) -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={background} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={outfitUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.organization.name} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site).href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {pageCss && <style is:inline set:html={pageCss} />}
+  </head>
+  <body
+    data-buttons={buttonStyle}
+    style={`--accent:${accent};--bg:${background}`}
+  >
+    <slot />
+
+    <script is:inline define:vars={{ cfg: trackingConfig }}>
+      // Carries UTM parameters and ad click IDs from the landing URL through to
+      // every donate link (marked data-donate), and reports donate clicks.
+      (function () {
+        var KEY = 'pa_attrib';
+        var here = new URLSearchParams(location.search);
+        var stored = {};
+        try { stored = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+        cfg.params.forEach(function (p) { if (here.get(p)) stored[p] = here.get(p); });
+        try { sessionStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
+
+        var extra = new URLSearchParams(stored);
+        if (!extra.has('utm_campaign')) extra.set('utm_campaign', cfg.slug);
+        extra.set('lp', cfg.slug);
+        var qs = extra.toString();
+
+        function tag(a) {
+          var base = a.getAttribute('data-base') || a.getAttribute('href');
+          a.setAttribute('data-base', base);
+          // Append without re-encoding the checkout's own parameters.
+          a.setAttribute('href', base + (base.indexOf('?') > -1 ? '&' : '?') + qs);
+        }
+        window.paTagDonateLinks = function () {
+          document.querySelectorAll('a[data-donate]').forEach(tag);
+        };
+        window.paTagDonateLinks();
+
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[data-donate]');
+          if (!a) return;
+          var value = Number(a.getAttribute('data-amount')) || undefined;
+          var where = a.getAttribute('data-donate') || '';
+          if (cfg.ga4 && window.gtag) {
+            gtag('event', 'begin_checkout', { currency: 'CAD', value: value, items: [{ item_name: cfg.campaign }], cta_location: where, transport_type: 'beacon' });
+          }
+          if (cfg.pixel && window.fbq) {
+            fbq('track', 'InitiateCheckout', { currency: 'CAD', value: value, content_name: cfg.campaign });
+          }
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      // Adds .is-in to [data-reveal] / [data-inview] elements once they scroll into view.
+      (function () {
+        var els = document.querySelectorAll('[data-reveal],[data-inview]');
+        if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('is-in'); }); return; }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -12% 0px' });
+        els.forEach(function (e) { io.observe(e); });
+      })();
+    </script>
+
+    {(ga4Id || metaPixelId) && (
+      <script is:inline define:vars={{ ga4Id, metaPixelId }}>
+        // Analytics load after the page has finished loading, so they never
+        // slow down the first screen. IDs come from src/data/site.json.
+        function paLoadAnalytics() {
+          if (ga4Id) {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga4Id;
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            gtag('js', new Date());
+            gtag('config', ga4Id);
+          }
+          if (metaPixelId) {
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', metaPixelId);
+            fbq('track', 'PageView');
+          }
+        }
+        if (document.readyState === 'complete') paLoadAnalytics();
+        else window.addEventListener('load', function () { setTimeout(paLoadAnalytics, 0); });
+      </script>
+    )}
+  </body>
+</html>

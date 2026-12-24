@@ -1,0 +1,7 @@
+---
+/** Renders a piece of editable text. Unapproved [PLACEHOLDER ...] text is highlighted so it can't be missed. */
+import { isPlaceholder } from '../lib/page';
+interface Props { text?: string }
+const { text = '' } = Astro.props;
+---
+{isPlaceholder(text) ? <span class="placeholder">{text}</span> : <Fragment>{text}</Fragment>}

@@ -1,0 +1,20 @@
+{
+  "$comment": "Program-level facts reused by every Thirst Relief page. ONLY approved figures go here. Anything starting with [PLACEHOLDER] needs an approved value before it can be used on a page.",
+  "id": "thirst-relief",
+  "name": "Thirst Relief",
+  "logo": "logo-thirst-relief.svg",
+  "description": "Our Thirst Relief program aims to give safe access to clean water for communities facing water scarcity. Support our sustainable, long-term projects and bring new life to communities battling water insecurity.",
+  "products": [
+    {
+      "id": "hand-pump-well",
+      "name": "Hand-Pump Well",
+      "price": 1400,
+      "countries": ["Pakistan"],
+      "serves": "30–60 people (6–12 households)",
+      "source": "https://pennyappeal.ca/program/thirst-relief/",
+      "description": "A sealed hand-pump well brings safe drinking water directly to a family or a small cluster of homes. Serves 30–60 people (6–12 households). Depth approx. 60–100 ft. Sealed well head with concrete apron and washing pad. A project completion report is emailed upon completion.",
+      "checkoutUrl": "https://donate.pennyappeal.ca/checkout?donation=Hand-Pump%2520Well&re_split=1400%2C9%2C605&program=Thirst%2520Relief&amount=1400.00&frequency=One+Time&details=Hand-Pump%2520Well%2520X%25201%2520%28%25241400%29"
+    }
+  ],
+  "approvedFigures": []
+}

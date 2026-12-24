@@ -1,0 +1,102 @@
+---
+/** Full-bleed photo band; the heading crosses the photo's edge. Text = the Markdown body (plain paragraphs). */
+import { Picture } from 'astro:assets';
+import T from './T.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext; body: string }
+const { ctx, body } = Astro.props;
+const story = ctx.data.story!;
+const paragraphs = body.trim().split(/\n\s*\n/).map((p) => ctx.fill(p.replace(/\s*\n\s*/g, ' ')));
+---
+<section class="story section--brand stars" aria-labelledby="story-title">
+  <div class="story__grid">
+    <div class="story__media">
+      <Picture
+        src={story.image}
+        alt={story.imageAlt}
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 900px) 56vw, 100vw"
+        loading="lazy"
+        class="story__img"
+        style={`object-position:${story.imagePosition}`}
+      />
+    </div>
+    <div class="story__text">
+      {story.eyebrow && <p class="story__eyebrow" data-reveal>{story.eyebrow}</p>}
+      <h2 id="story-title" class="story__title" data-reveal>{ctx.fill(story.heading)}</h2>
+      {paragraphs.map((p, i) => <p class="story__p" data-reveal style={`--d:${i + 1}`}><T text={p} /></p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    position: relative;
+  }
+  .story__media {
+    position: relative;
+  }
+  .story__media :global(img) {
+    width: 100%;
+    height: min(118vw, 88svh);
+    object-fit: cover;
+  }
+  .story__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 55%, var(--bg-deep));
+  }
+  .story__text {
+    position: relative;
+    z-index: 1;
+    margin-top: -88px;
+    padding: 0 var(--gr) clamp(72px, 10vw, 120px) var(--gl);
+  }
+  .story__eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .story__title {
+    margin-top: 10px;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(44px, 12vw, 104px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .story__p {
+    max-width: 36em;
+    margin-top: 18px;
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.88);
+  }
+  @media (min-width: 900px) {
+    .story__grid {
+      display: grid;
+      grid-template-columns: 56fr 44fr;
+      align-items: center;
+      min-height: min(100svh, 900px);
+    }
+    .story__media {
+      height: 100%;
+    }
+    .story__media :global(picture),
+    .story__media :global(img) {
+      height: 100%;
+    }
+    .story__media::after {
+      background: linear-gradient(to right, transparent 60%, var(--bg-deep));
+    }
+    .story__text {
+      margin: 0 0 0 -9vw;
+      padding: 96px calc(var(--gr) + 2vw) 96px 0;
+    }
+  }
+</style>

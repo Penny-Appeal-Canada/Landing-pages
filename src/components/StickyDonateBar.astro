@@ -1,0 +1,81 @@
+---
+/** Mobile-only donate bar. Appears once the hero and donation buttons have scrolled away. */
+import DonateButton from './DonateButton.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+---
+<div class="sticky" data-sticky hidden>
+  <div class="sticky__info">
+    <strong>{ctx.selected.amountText}</strong>
+    <span>{ctx.selected.label}</span>
+  </div>
+  <DonateButton href={ctx.selected.url} amount={ctx.selected.amount} location="sticky-bar" text="Donate" class="sticky__btn" />
+</div>
+
+<script is:inline>
+  (function () {
+    var bar = document.querySelector('[data-sticky]');
+    if (!bar || !('IntersectionObserver' in window)) return;
+    bar.hidden = false;
+    var watched = document.querySelectorAll('.hero__cta, .donate__cta, .final__cta, footer');
+    var visible = new Set();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); });
+      var heroGone = document.querySelector('.hero').getBoundingClientRect().bottom < 0;
+      bar.classList.toggle('is-on', heroGone && visible.size === 0);
+    });
+    watched.forEach(function (el) { io.observe(el); });
+    io.observe(document.querySelector('.hero'));
+  })();
+</script>
+
+<style>
+  .sticky {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px var(--gr) calc(10px + env(safe-area-inset-bottom, 0px)) var(--gl);
+    background: color-mix(in srgb, var(--bg-deep) 94%, transparent);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    translate: 0 110%;
+    transition: translate 0.35s var(--ease);
+  }
+  .sticky.is-on {
+    translate: 0 0;
+  }
+  .sticky__info {
+    flex: 1;
+    display: grid;
+    line-height: 1.2;
+  }
+  .sticky__info strong {
+    font-family: var(--num);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .sticky__info span {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .sticky :global(.sticky__btn) {
+    min-height: 48px;
+    padding: 0 44px 0 22px;
+  }
+  .sticky :global(.sticky__btn)::after {
+    right: 20px;
+  }
+  @media (min-width: 900px) {
+    .sticky {
+      display: none;
+    }
+  }
+</style>

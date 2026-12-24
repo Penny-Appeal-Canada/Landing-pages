@@ -1,0 +1,316 @@
+---
+/**
+ * How it works: numbered steps joined by a pipe. As you scroll, water runs
+ * down the pipe (vertical on phones, across on desktop) and each step lights
+ * up when the water reaches it. The last step's checklist ticks in.
+ */
+import Icon from './Icon.astro';
+import DonateButton from './DonateButton.astro';
+import type { PageContext } from '../lib/page';
+interface Props { ctx: PageContext }
+const { ctx } = Astro.props;
+const h = ctx.data.how!;
+const f = ctx.fill;
+---
+<section class="how section--brand stars" aria-labelledby="how-title" data-how style={`--n:${h.steps.length}`}>
+  <div class="wrap">
+    <h2 id="how-title" class="how__title" data-reveal>{f(h.heading)}</h2>
+
+    <div class="how__track">
+    <span class="how__pipe" aria-hidden="true"><span class="how__flow"></span></span>
+    <ol class="how__steps">
+      {h.steps.map((s, i) => (
+        <li class="step" data-step={i}>
+          <span class="step__node">
+            <span class="step__num">{i + 1}</span>
+            <span class="step__icon"><Icon name={s.icon} /></span>
+          </span>
+          <div class="step__card">
+            <h3 class="step__title">{f(s.title)}</h3>
+            <p class="step__text">{f(s.text)}</p>
+            {s.list && (
+              <ul class="step__list">
+                {s.list.map((x, j) => (
+                  <li style={`--j:${j}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7" pathLength="1" /></svg>
+                    {f(x)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    </div>
+
+    {h.ctaText && (
+      <div class="how__cta" data-reveal>
+        <DonateButton href={ctx.selected.url} amount={ctx.selected.amount} location="how" text={f(h.ctaText)} size="lg" class="how__btn" />
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // Water progress through the steps, driven by scroll (rAF-throttled).
+  document.querySelectorAll<HTMLElement>('[data-how]').forEach((sec) => {
+    const list = sec.querySelector<HTMLElement>('.how__track')!;
+    const steps = [...sec.querySelectorAll<HTMLElement>('.step')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const set = (p: number) => {
+      list.style.setProperty('--p', p.toFixed(3));
+      steps.forEach((s, i) => s.classList.toggle('is-on', p >= (i / Math.max(1, steps.length - 1)) * 0.98 - 0.001));
+    };
+    if (still) return set(1);
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = list.getBoundingClientRect();
+      const vh = innerHeight;
+      // 0 when the list's top reaches 75% down the screen; 1 when its bottom reaches 72%.
+      const start = vh * 0.75;
+      const end = vh * 0.72;
+      const p = (start - r.top) / (r.height + start - end);
+      set(Math.max(0, Math.min(1, p)));
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+  });
+</script>
+
+<style>
+  .how {
+    position: relative;
+    padding-block: clamp(72px, 10vw, 140px);
+    overflow: hidden;
+  }
+  .how__title {
+    font-weight: 800;
+    font-size: clamp(56px, 13vw, 160px);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    text-shadow: 0 4px 24px rgb(0 32 43 / 0.25);
+  }
+  .how__track {
+    --p: 0;
+    --node: 64px;
+    position: relative;
+    margin: clamp(36px, 6vw, 72px) 0 0;
+  }
+  .how__steps {
+    position: relative;
+    display: grid;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The pipe and the water in it (vertical on phones) */
+  .how__pipe {
+    position: absolute;
+    left: calc(var(--node) / 2 - 5px);
+    top: calc(var(--node) / 2);
+    bottom: 40px;
+    width: 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    overflow: hidden;
+  }
+  .how__flow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, #fff, var(--foam));
+    transform-origin: top;
+    scale: 1 var(--p);
+    box-shadow: 0 0 18px rgb(255 255 255 / 0.6);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .step__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--bg-deep);
+    box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.35);
+    transition:
+      background-color 0.5s,
+      box-shadow 0.5s,
+      scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .step__num,
+  .step__icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.4s,
+      scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .step__num {
+    font-family: var(--num);
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1;
+  }
+  .step__icon {
+    display: grid;
+    color: var(--bg-ink);
+    opacity: 0;
+    scale: 0.4;
+  }
+  .step__icon :global(.icon) {
+    width: 30px;
+    height: 30px;
+  }
+  .step:global(.is-on) .step__node {
+    background: #fff;
+    box-shadow:
+      0 0 0 6px rgb(255 255 255 / 0.22),
+      0 0 30px rgb(255 255 255 / 0.5);
+    scale: 1.08;
+  }
+  .step:global(.is-on) .step__num {
+    opacity: 0;
+    scale: 0.4;
+  }
+  .step:global(.is-on) .step__icon {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .step__card {
+    padding: 22px 22px 24px;
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 24px 50px -28px rgb(0 20 40 / 0.6);
+    opacity: 0.55;
+    translate: 0 10px;
+    transition:
+      opacity 0.6s,
+      translate 0.7s var(--ease);
+  }
+  .step:global(.is-on) .step__card {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .step__title {
+    font-weight: 800;
+    font-size: clamp(24px, 2.4vw, 30px);
+    letter-spacing: -0.02em;
+    color: var(--bg-ink);
+  }
+  .step__text {
+    margin-top: 8px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .step__list {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step__list li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    opacity: 0.35;
+    transition: opacity 0.4s;
+    transition-delay: calc(0.3s + var(--j) * 0.3s);
+  }
+  .step__list svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 3px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--water) 18%, #fff);
+    fill: none;
+    stroke: var(--water-deep);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .step__list path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s;
+    transition-delay: inherit;
+  }
+  .step:global(.is-on) .step__list li {
+    opacity: 1;
+  }
+  .step:global(.is-on) .step__list path {
+    stroke-dashoffset: 0;
+  }
+
+  .how__cta {
+    margin-top: clamp(36px, 5vw, 56px);
+  }
+
+  /* Desktop: steps across, the pipe runs horizontally through the nodes */
+  @media (min-width: 900px) {
+    .how__track {
+      --node: 80px;
+    }
+    .how__steps {
+      grid-template-columns: repeat(var(--n), 1fr);
+      gap: 28px;
+    }
+    .how__pipe {
+      left: calc(var(--node) / 2);
+      right: calc((100% - (var(--n) - 1) * 28px) / var(--n) - var(--node) / 2);
+      top: calc(var(--node) / 2 - 5px);
+      bottom: auto;
+      width: auto;
+      height: 10px;
+    }
+    .how__flow {
+      background: linear-gradient(to right, #fff, var(--foam));
+      transform-origin: left;
+      scale: var(--p) 1;
+    }
+    .step {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .step__num {
+      font-size: 36px;
+    }
+    .step__card {
+      height: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step__card,
+    .step__node,
+    .step__list li {
+      transition: none;
+    }
+  }
+</style>
