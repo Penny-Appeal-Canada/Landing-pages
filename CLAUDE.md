@@ -246,6 +246,10 @@ npm run build          # type-check + build to dist/ + list placeholders
 npm run placeholders   # list unfilled placeholders (add -- --strict to fail on any)
 ```
 
-Cloudflare Pages settings: build command `npm run build`, output directory
-`dist`, Node 22 or newer (from `.node-version`). The bare domain redirects to
+Cloudflare: the project `pac-landing-pages` is a **Worker with static assets only**
+(set up through Workers Builds from GitHub). Build command `npm run build`, deploy
+command `npx wrangler deploy`, Node 22 or newer (from `.node-version`).
+`wrangler.jsonc` tells Wrangler to upload `dist/` as plain files. Never remove it:
+without it, `wrangler deploy` tries to convert the site to server mode by adding
+the Astro Cloudflare adapter, which breaks the build and the static-only rule. The bare domain redirects to
 pennyappeal.ca (`public/_redirects`).
