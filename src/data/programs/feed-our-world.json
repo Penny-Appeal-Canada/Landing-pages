@@ -1,0 +1,34 @@
+{
+  "$comment": "Program-level facts reused by every Feed Our World page. ONLY approved figures go here. Facts and checkout links are taken from https://pennyappeal.ca/program/feed-our-world/ (Dec 2026). The checkout links are the site's 'Feed Our World – Where Most Needed' fund.",
+  "id": "feed-our-world",
+  "name": "Feed Our World",
+  "logo": "logo-feed-our-world.svg",
+  "description": "Feed Our World provides healthy meals to people in poor communities around the globe, with nutritious food packs as well as sustainable, long-term solutions to hunger.",
+  "products": [
+    {
+      "id": "family-1-month",
+      "name": "1 Family for one month",
+      "price": 120,
+      "source": "https://pennyappeal.ca/program/feed-our-world/",
+      "description": "Feeds one family for one month.",
+      "checkoutUrl": "https://donate.pennyappeal.ca/checkout/?donation=Feed%20Our%20World%20%E2%80%93%20Where%20Most%20Needed&amount=120.00&frequency=One-Time&details=1%20Family%20for%20one%20month%20($120)&re_split=120,8,204&program=Feed%2520Our%2520World"
+    },
+    {
+      "id": "families-5-month",
+      "name": "5 Families for one month",
+      "price": 600,
+      "source": "https://pennyappeal.ca/program/feed-our-world/",
+      "description": "Feeds five families for one month.",
+      "checkoutUrl": "https://donate.pennyappeal.ca/checkout/?donation=Feed%20Our%20World%20%E2%80%93%20Where%20Most%20Needed&amount=600.00&frequency=One-Time&details=5%20Families%20for%20one%20month%20($600)&re_split=600,8,204&program=Feed%2520Our%2520World"
+    },
+    {
+      "id": "families-10-month",
+      "name": "10 Families for one month",
+      "price": 1200,
+      "source": "https://pennyappeal.ca/program/feed-our-world/",
+      "description": "Feeds ten families for one month.",
+      "checkoutUrl": "https://donate.pennyappeal.ca/checkout/?donation=Feed%20Our%20World%20%E2%80%93%20Where%20Most%20Needed&amount=1200.00&frequency=One-Time&details=10%20Families%20for%20one%20month%20($1200)&re_split=1200,8,204&program=Feed%2520Our%2520World"
+    }
+  ],
+  "approvedFigures": []
+}

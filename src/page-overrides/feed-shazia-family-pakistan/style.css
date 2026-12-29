@@ -1,0 +1,291 @@
+/* feed-shazia-family-pakistan only.
+   The shared "water" colours are Thirst Relief blue. On this Feed Our World
+   page the fills (gift card logo, stat tanks, why photo) take the page's magenta. */
+body {
+  --water: #d81f63;
+  --water-deep: #a8174c;
+  --foam: #ffd3e3;
+}
+
+/* Full-bleed hero: keep the logo bar above the photo (the photo layer
+   otherwise paints over it). */
+.hero--fullbleed .hero__top {
+  position: relative;
+  z-index: 2;
+}
+
+/* The ad's magenta colour wash rising from the bottom of the photo. It ends
+   in exactly the band colour behind the donation box, so there is no seam. Plus a
+   light shade at the top so the logo stays readable. */
+.hero--fullbleed .hero__frame::after {
+  background:
+    linear-gradient(to top, var(--bg-deep) 0%, color-mix(in srgb, var(--bg-deep) 82%, transparent) 14%, rgb(190 28 92 / 0.7) 34%, rgb(216 31 99 / 0.25) 58%, transparent 74%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent 20%);
+}
+
+/* No arch on this page (the arch is the Zakat ads' look): the closing band
+   is text only, centred. */
+.final__arch {
+  display: none;
+}
+.final__grid {
+  grid-template-columns: 1fr !important;
+  justify-items: center;
+  text-align: center;
+}
+.final__text {
+  text-align: center;
+  margin-inline: auto;
+}
+.final__text a {
+  margin-inline: auto;
+}
+
+/* "46,000" is wider than the Thirst Relief numbers: size the tank numbers
+   to fit three tanks across on desktop. */
+@media (min-width: 900px) {
+  .tank__num {
+    font-size: clamp(56px, 5.4vw, 96px) !important;
+  }
+}
+.final__text > * {
+  margin-inline: auto !important;
+}
+.final__cta-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+/* "Feed Shazia's family" runs to three lines on desktop: size it by the
+   screen height too, so the button stays on the first screen of a laptop. */
+@media (min-width: 900px) {
+  .hero__big {
+    font-size: clamp(60px, min(7.4vw, 11.5vh), 150px) !important;
+  }
+  .hero__lead,
+  .hero__tail {
+    font-size: clamp(28px, min(3vw, 5vh), 56px) !important;
+  }
+}
+
+/* Donation box: its own calm blush band under the hero, no overlap
+   onto the photo and no hard colour stripe. */
+.donate {
+  background: color-mix(in srgb, var(--bg) 7%, #fff) !important;
+  padding-block: clamp(28px, 5vw, 72px);
+}
+.donate .gift {
+  box-shadow: 0 1px 0 rgb(35 31 32 / 0.04), 0 24px 50px -30px rgb(120 10 50 / 0.35) !important;
+}
+
+/* Desktop hero, as the ad: solid magenta on the left carrying the words,
+   and the portrait photo running off the right edge, full height, melting
+   into the magenta along its left side. Phones keep the full-bleed photo. */
+@media (min-width: 900px) {
+  .hero--fullbleed {
+    background: radial-gradient(120% 90% at 0% 0%, #e2306f 0%, var(--bg) 45%, #b8174f 100%) !important;
+  }
+  .hero--fullbleed .hero__grid {
+    grid-template-columns: 1fr !important;
+    justify-items: start !important;
+    align-items: center !important;
+    min-height: min(calc(100svh - 88px), 900px) !important;
+  }
+  .hero--fullbleed .hero__media {
+    position: absolute !important;
+    inset: 0 0 0 auto !important;
+    width: min(50vw, calc(100svh * 0.78)) !important;
+    height: auto !important;
+    margin: 0 !important;
+    aspect-ratio: auto !important;
+    z-index: 0;
+  }
+  .hero--fullbleed .hero__frame {
+    border-radius: 0 !important;
+    background: transparent !important;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%) !important;
+    mask-image: linear-gradient(to right, transparent 0, #000 26%) !important;
+  }
+  .hero--fullbleed .hero__frame::after {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.32), transparent 18%),
+      linear-gradient(to top, rgb(184 23 79 / 0.55), transparent 30%) !important;
+  }
+  .hero--fullbleed .hero__frame img {
+    object-position: 46% 24% !important;
+  }
+  .hero--fullbleed .hero__text {
+    position: relative !important;
+    z-index: 1 !important;
+    max-width: min(54vw, 720px) !important;
+  }
+  /* the ad's soft light behind the headline */
+  .hero--fullbleed .hero__grid::before {
+    content: '';
+    position: absolute;
+    left: -10vw;
+    top: 10%;
+    width: 60vw;
+    height: 80%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.10), transparent);
+    pointer-events: none;
+  }
+}
+
+/* ---- Feed Our World is not a water project: no water, waves or Zakat stars ---- */
+/* "What your gift provides": no water rising over the photo */
+.why__water {
+  display: none !important;
+}
+/* No Zakat star tile behind the magenta bands */
+.stars::before {
+  display: none !important;
+}
+
+/* ---- Stats: a compact strip at the foot of the story band ----
+   (it follows the story in the section list and wears the same colour, so the
+   figures read as part of "No one should have to worry about their next meal"). */
+.tank__water,
+.tank__icon {
+  display: none !important;
+}
+.story__text {
+  padding-bottom: 28px !important;
+}
+.stats {
+  background: var(--bg-deep) !important;
+  color: #fff;
+  padding-top: 0 !important;
+  padding-bottom: clamp(56px, 7vw, 96px) !important;
+}
+.stats__list {
+  margin: 0 !important;
+  gap: 0 !important;
+  border-top: 1px solid rgb(255 255 255 / 0.28);
+}
+.tank {
+  display: block !important;
+  min-height: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 0.18);
+}
+.tank__body {
+  grid-template-columns: auto 1fr !important;
+  align-items: baseline !important;
+  gap: 2px 16px !important;
+  padding: 18px 0 !important;
+}
+.tank__num {
+  grid-row: 1 / span 2 !important;
+  grid-column: 1 !important;
+  align-self: center;
+  font-size: clamp(40px, 11vw, 52px) !important;
+  color: #fff !important;
+}
+.tank__unit {
+  grid-row: 1 !important;
+  grid-column: 2 !important;
+  font-size: 15px !important;
+  letter-spacing: 0.08em !important;
+  color: #fff !important;
+}
+.tank__label {
+  grid-row: 2 !important;
+  grid-column: 2 !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+  color: rgb(255 255 255 / 0.78) !important;
+}
+.stats__source {
+  color: rgb(255 255 255 / 0.7) !important;
+}
+@media (min-width: 900px) {
+  .story__grid {
+    min-height: min(84svh, 780px) !important;
+  }
+  .stats__list {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .tank {
+    border-bottom: 0;
+    padding-inline: 0 28px;
+  }
+  .tank + .tank {
+    border-left: 1px solid rgb(255 255 255 / 0.18);
+    padding-left: 28px;
+  }
+  .tank__body {
+    grid-template-columns: 1fr !important;
+    justify-items: start !important;
+    text-align: left !important;
+    padding: 26px 0 0 !important;
+  }
+  .tank__num,
+  .tank__unit,
+  .tank__label {
+    grid-column: 1 !important;
+    justify-self: start !important;
+  }
+  .tank__num {
+    grid-row: 1 !important;
+  }
+  .tank__unit {
+    grid-row: 2 !important;
+    margin-top: 8px;
+  }
+  .tank__label {
+    grid-row: 3 !important;
+    max-width: 30ch !important;
+  }
+  .tank__num {
+    font-size: clamp(48px, 4.2vw, 76px) !important;
+  }
+}
+
+/* No ripple ring when the count finishes (a water effect) */
+.tank::after {
+  display: none !important;
+}
+
+/* Stats in a box: a white card inside the story band, magenta figures,
+   hairline dividers between them. */
+.stats__list {
+  border: 0 !important;
+  background: #fff !important;
+  border-radius: 22px !important;
+  padding: 6px 22px !important;
+  box-shadow: 0 30px 60px -30px rgb(60 0 25 / 0.55) !important;
+}
+.stats .tank {
+  border-bottom-color: var(--line) !important;
+}
+.stats .tank:last-child {
+  border-bottom: 0 !important;
+}
+.stats .tank__num {
+  color: var(--bg-ink) !important;
+}
+.stats .tank__unit {
+  color: var(--ink) !important;
+}
+.stats .tank__label {
+  color: var(--ink-2) !important;
+}
+.stats__source {
+  margin-top: 14px;
+}
+@media (min-width: 900px) {
+  .stats__list {
+    padding: 8px 40px 34px !important;
+  }
+  .stats .tank + .tank {
+    border-left-color: var(--line) !important;
+  }
+}
+@media (min-width: 900px) {
+  .stats {
+    padding-top: 48px !important;
+  }
+}
